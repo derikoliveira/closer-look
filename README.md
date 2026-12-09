@@ -21,13 +21,13 @@ The focus is on digital PDFs, as they usually arrive at a company, not scans or 
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/getting-started/installation/), and Docker (with the NVIDIA Container Toolkit to use a GPU).
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
 uv sync
 uv run scripts/download_invoices.py --year 2026 --limit 50
-docker compose up -d
-docker compose exec ollama ollama pull qwen2.5:7b
+uv run scripts/anonymize.py --year 2026    # swaps CPFs and person names; read data/anon/2026/review.txt
+uv run scripts/build_truth.py --year 2026  # ground-truth sheet to check by hand
 ```
 
 ## References
