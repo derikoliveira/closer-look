@@ -1,4 +1,4 @@
-"""Anonymized dataset: each sampled PDF's text and its CEAP truth, with CPFs and names swapped.
+"""Anonymized dataset: each sampled PDF's text and its CEAP truth, with personal data swapped.
 
 uv run scripts/anonymize.py --year 2026
 
@@ -6,8 +6,8 @@ The only step that reads the PDFs and CEAP's raw fields; everything after it, th
 included, reads data/anon/<year>/ (text/<doc>.txt and truth.json). Scans are skipped.
 
 Names swapped: CEAP's suppliers with a CPF and passengers, plus data/private/names.txt (one per
-line) for the people the review finds. Every valid CPF is swapped. Pseudonyms persist in
-data/private/pseudonyms.json, so reruns give the same values.
+line) for the people the review finds. Every valid CPF, e-mail and phone is swapped. Pseudonyms
+persist in data/private/pseudonyms.json, so reruns give the same values.
 
 review.txt lists the lines where a person usually appears (buyer, CPF, client): read it, add any
 name left to names.txt and rerun.

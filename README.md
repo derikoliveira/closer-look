@@ -19,6 +19,8 @@ Only public data:
 
 The focus is on digital PDFs, as they usually arrive at a company, not scans or photos.
 
+The documents carry personal data, so everything after the download reads an anonymized copy: CPFs, names of natural persons, e-mails and phone numbers are swapped for synthetic values, the same ones in the text and in the ground truth. The mapping back to the real values stays in `data/private/`, which never leaves the machine.
+
 ## Setup
 
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -26,7 +28,7 @@ Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 ```sh
 uv sync
 uv run scripts/download_invoices.py --year 2026 --limit 50
-uv run scripts/anonymize.py --year 2026    # swaps CPFs and person names; read data/anon/2026/review.txt
+uv run scripts/anonymize.py --year 2026    # swaps CPFs, names, e-mails, phones; read data/anon/2026/review.txt
 uv run scripts/build_truth.py --year 2026  # ground-truth sheet to check by hand
 ```
 
