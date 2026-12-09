@@ -1,4 +1,4 @@
-"""Swap CPFs and names of natural persons for synthetic values. No I/O.
+"""Swap CPFs, names, e-mails and phone numbers of natural persons for synthetic values. No I/O.
 
 The same person always gets the same synthetic value (the pseudonyms dict, which the caller
 persists), so a person stays consistent across documents and between a document and its truth.
@@ -15,6 +15,10 @@ CPF_PATTERN = re.compile(r"(?<![\d./-])\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?![\d/])")
 # "987.654.321-", "111 444 777-35").
 LABELED_CPF_PATTERN = re.compile(r"(?<=CPF)(\W{0,3})((?>\d[\d.-]*(?: \d[\d.-]*)*))(?![\d/])", re.I)
 LABELED_CPF_DIGITS = range(6, 13)  # A cut or mistyped CPF; 14 digits is a CNPJ, kept.
+# Every e-mail and phone is swapped, a company's too: telling them apart is not worth the risk.
+EMAIL_PATTERN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_PATTERN = re.compile(r"(?<![\d/.-])(?:\(\d{2}\)\s?|\d{2}\s)?9?\d{4}-\d{4}(?![\d/-])")
+EMAIL_DOMAIN = "exemplo.com.br"  # Reserved for examples, never a real mailbox.
 # Bounds the draws for an unused value; there are thousands of names and 10^9 CPFs to draw.
 PSEUDONYM_ATTEMPTS_MAX = 1000
 NAME_WORDS_MIN = 2  # A single word ("Maria") would also hit company names and common words.
@@ -83,10 +87,16 @@ class Anonymizer:
     def __call__(self, text: str) -> str:
         text = CPF_PATTERN.sub(self._swap_cpf, text)
         text = LABELED_CPF_PATTERN.sub(self._swap_labeled_cpf, text)
+        text = EMAIL_PATTERN.sub(self._swap_email, text)
+        text = PHONE_PATTERN.sub(lambda match: self._swap_digits(match.group()), text)
         text = self.names.sub(self._swap_name, text) if self.names else text
         synthetic_values = set(self.pseudonyms.values())
         valid_cpfs = (re.sub(r"\D", "", match.group()) for match in CPF_PATTERN.finditer(text))
         assert all(cpf in synthetic_values for cpf in valid_cpfs if is_cpf(cpf)), "a CPF was left"
+        emails = (match.group() for match in EMAIL_PATTERN.finditer(text))
+        assert all(email.casefold().endswith(EMAIL_DOMAIN) for email in emails), (
+            "an e-mail was left"
+        )
         return text
 
     def _swap_cpf(self, match: re.Match) -> str:
@@ -104,14 +114,29 @@ class Anonymizer:
         """Same length and punctuation, other digits; a valid CPF was already swapped above."""
         separator, original = match.groups()
         digits = re.sub(r"\D", "", original)
-        if len(digits) not in LABELED_CPF_DIGITS or digits in self.pseudonyms.values():
+        if len(digits) not in LABELED_CPF_DIGITS:
             return match.group()
+        return separator + self._swap_digits(original)
+
+    def _swap_digits(self, original: str) -> str:
+        """Same length and punctuation, other digits."""
+        digits = re.sub(r"\D", "", original)
+        if digits in self.pseudonyms.values():
+            return original  # Already synthetic.
         synthetic = self._pseudonym(digits, lambda: self._new_digits(len(digits)))
         assert len(synthetic) == len(digits) and synthetic != digits
         synthetic_digits = iter(synthetic)
         swapped = re.sub(r"\d", lambda _: next(synthetic_digits), original)
         assert len(swapped) == len(original)
-        return separator + swapped
+        return swapped
+
+    def _swap_email(self, match: re.Match) -> str:
+        original = match.group()
+        if original.casefold().endswith(EMAIL_DOMAIN):
+            return original  # Already synthetic.
+        synthetic = self._pseudonym(original.casefold(), self._new_email)
+        assert synthetic.endswith(EMAIL_DOMAIN)
+        return synthetic.upper() if original.isupper() else synthetic
 
     def _swap_name(self, match: re.Match) -> str:
         original = match.group()
@@ -134,7 +159,7 @@ class Anonymizer:
         return self.pseudonyms[key]
 
     def _new_digits(self, length: int) -> str:
-        assert length in LABELED_CPF_DIGITS, length
+        assert 0 < length <= max(LABELED_CPF_DIGITS), length
         return "".join(self.rng.choices("0123456789", k=length))
 
     def _new_cpf(self) -> str:
@@ -142,6 +167,10 @@ class Anonymizer:
         cpf = base + cpf_check_digits(base)
         assert len(cpf) == 11
         return cpf
+
+    def _new_email(self) -> str:
+        local = ".".join(fold(self._new_name()).split()[:2])
+        return f"{local}{self.rng.randrange(100)}@{EMAIL_DOMAIN}"
 
     def _new_name(self) -> str:
         return " ".join([self.rng.choice(FIRST_NAMES), *self.rng.sample(SURNAMES, 2)])

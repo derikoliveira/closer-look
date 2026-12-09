@@ -1,4 +1,5 @@
 import random
+import re
 
 import pytest
 
@@ -55,3 +56,14 @@ def test_pseudonyms_run_out_with_an_error():
     anonymize("529.982.247-25")  # Takes the only value left: none is used yet.
     with pytest.raises(RuntimeError):
         anonymize("390.533.447-05")  # Its only draw is taken.
+
+
+def test_swaps_emails_and_phones():
+    pseudonyms = {}
+    anonymize = Anonymizer([], pseudonyms, random.Random(0))
+    out = anonymize("FULANO@GMAIL.COM, (81) 98659-8102, 3256-2190, CEP 97670-000 e 1000620-420558")
+    assert "GMAIL" not in out and "@EXEMPLO.COM.BR" in out
+    assert "98659-8102" not in out and "3256-2190" not in out
+    assert re.search(r"\(\d\d\) \d{5}-\d{4}", out)  # Same format, DDD included.
+    assert "97670-000" in out and "1000620-420558" in out  # Not phones.
+    assert anonymize(out) == out  # Synthetic values are left alone.
