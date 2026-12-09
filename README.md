@@ -34,8 +34,12 @@ uv run scripts/build_truth.py --year 2026  # ground-truth sheet to check by hand
 
 ## References
 
-- [Beyond Accuracy: model confidence in KIE with conformal prediction](https://doi.org/10.1007/s10032-026-00572-y)
-- [Beyond Logprobs: multi-signal confidence engine for document field extraction](https://arxiv.org/pdf/2606.24420)
-- [ConfBench](https://huggingface.co/papers/2608.01792)
-- [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063)
-- [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599)
+The ones the report builds on, from its bibliography:
+
+- [Confidence Estimation for Information Extraction](https://aclanthology.org/N04-4028/) (Culotta and McCallum, 2004)
+- [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html) (Guo et al., 2017)
+- [Calibrating Structured Output Predictors for Natural Language Processing](https://doi.org/10.18653/v1/2020.acl-main.188) (Jagannatha and Yu, 2020)
+- [What Makes Good In-Context Examples for GPT-3?](https://doi.org/10.18653/v1/2022.deelio-1.10) (Liu et al., 2022)
+- [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171) (Wang et al., 2023)
+- [Can LLMs Express Their Uncertainty?](https://arxiv.org/abs/2306.13063) (Xiong et al., 2024)
+- [Beyond Accuracy: Model Confidence in Key Information Extraction with Conformal Prediction](https://doi.org/10.1007/s10032-026-00572-y) (Rombach and Mehdiyev, 2026)
